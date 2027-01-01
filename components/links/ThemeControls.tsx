@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ReactNode, useId } from "react";
 import { Check } from "lucide-react";
 import { BrushStroke } from "@/components/af/Brush";

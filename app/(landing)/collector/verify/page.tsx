@@ -1,7 +1,7 @@
 // /collector/verify?t=<link token> — the emailed sign-in link lands here. One tap posts the token (a POST, so mail
 // scanners that open links can't use it up); the API sets the collector-token cookie and saves any hearted piece.
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { BrushStroke } from "@/components/af/Brush";
 import { VerifyLink } from "@/components/collector/CollectorActions";
 

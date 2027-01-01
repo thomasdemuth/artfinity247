@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { artImage } from "@/lib/artImage";
 import { money } from "@/lib/earnings";
 import { artPath } from "@/lib/urls";

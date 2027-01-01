@@ -1,31 +1,28 @@
 import type { Metadata } from "next";
 import { previewImage, sharePreview } from "@/lib/og";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { MapPin, ScanLine } from "lucide-react";
-import { prisma } from "@/lib/prisma";
 import { SITE_URL, artistPath } from "@/lib/urls";
 import PageHead, { EmptyCanvas } from "@/components/browse/PageHead";
 import { ArtGrid } from "@/components/browse/ArtCard";
-import { hangingAt, mapsUrl } from "@/lib/venues";
+import { mapsUrl } from "@/lib/venues";
+import { publicVenue } from "@/lib/publicPages";
 
 export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ slug: string }> };
 
-const loadVenue = (slug: string) =>
-  prisma.venue.findFirst({ where: { slug: decodeURIComponent(slug), active: true }, select: { id: true, name: true, slug: true, neighborhood: true, address: true } });
-
 const headline = (v: { name: string; neighborhood: string | null }) => `Art at ${v.name}${v.neighborhood ? `, ${v.neighborhood}` : ""}`;
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params;
-  const v = await loadVenue(params.slug).catch(() => null);
-  if (!v) return { title: "Venue" };
+  const page = await publicVenue(params.slug).catch(() => null);
+  if (!page) return { title: "Venue" };
+  const { venue: v, artworks } = page;
   const title = headline(v);
   const description = `Prints of the art hanging at ${v.name}${v.neighborhood ? ` in ${v.neighborhood}` : ""}, by local artists. Scan the code beside each piece, or buy here.`;
   // The first piece on the wall that isn't sensitive.
-  const { artworks } = await hangingAt(v.id).catch(() => ({ artworks: [] as Awaited<ReturnType<typeof hangingAt>>["artworks"] }));
   const image = previewImage(...artworks.map((a) => ({ url: a.imageUrl, alt: `${a.title}, by ${a.artist.name}`, sensitive: a.sensitive })));
   return {
     metadataBase: new URL(SITE_URL),
@@ -38,9 +35,9 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function VenuePage(props: Props) {
   const params = await props.params;
-  const v = await loadVenue(params.slug);
-  if (!v) notFound();
-  const { artworks, artistPages } = await hangingAt(v.id);
+  const page = await publicVenue(params.slug);
+  if (!page) notFound();
+  const { venue: v, artworks, artistPages } = page;
   const artists = Array.from(new Set(artworks.map((a) => a.artist.name)));
 
   return (

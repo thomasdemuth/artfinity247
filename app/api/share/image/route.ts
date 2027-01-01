@@ -6,7 +6,8 @@ import { getUserFromCookie } from "@/lib/auth";
 import { loadFonts } from "@/components/qr/text";
 import { shareSVG } from "@/components/share/imageSvg";
 import { IMAGE_FORMATS, artLink, handleText, isFormat, isLayout } from "@/components/share/shareData";
-import { baseUrl, canSee, findShareArt, grain, paintingSource } from "../_lib";
+import { baseUrl, canSee, grain, paintingSource } from "../_lib";
+import { sharedArt } from "@/lib/publicPages";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,7 +22,7 @@ export async function GET(req: NextRequest) {
   const layout = isLayout(layoutQ) ? layoutQ : "wall";
   if (!slug) return NextResponse.json({ error: "Pick a piece first.", code: "invalid_input" }, { status: 400 });
 
-  const row = await findShareArt(slug);
+  const row = await sharedArt(slug);
   if (!row) return NextResponse.json({ error: "That piece isn't approved or was removed. Pick another.", code: "art_not_found" }, { status: 404 });
   const isPublic = row.status === "APPROVED";
   if (!isPublic && !canSee(row, await getUserFromCookie())) return NextResponse.json({ error: "That piece isn't approved or was removed. Pick another.", code: "art_not_found" }, { status: 404 });

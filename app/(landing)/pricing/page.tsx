@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Check, ChevronDown } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { Brushed } from "@/components/af/Brush";
@@ -16,7 +16,7 @@ import { calcItemProfitCents } from "@/lib/revenue";
 import { money } from "@/lib/earnings";
 import { getSales } from "@/app/studio/_lib/data";
 import { FREE_SPLIT, PRO, REFERRALS, dollars, pct, planFeatures, proPrice, proYearlyPrice, yearlySavingsCents, type Feature } from "@/lib/plans";
-import { FEATURED_OK } from "@/lib/aiUse";
+import { publicPricingArt } from "@/lib/publicPages";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -85,12 +85,7 @@ async function myNumbers() {
 
 export default async function PricingPage() {
   const [art, mine] = await Promise.all([
-    prisma.artwork.findMany({
-      where: { ...PUBLIC_ART, ...FEATURED_OK, sensitive: { isEmpty: true } },
-      orderBy: { createdAt: "desc" },
-      take: 3,
-      select: { slug: true, title: true, imageUrl: true, markupSmall: true, artist: { select: { slug: true, name: true, artist_name: true } } },
-    }),
+    publicPricingArt(),
     myNumbers(),
   ]);
   // The tallest of the three hero pieces stars in the video preview.

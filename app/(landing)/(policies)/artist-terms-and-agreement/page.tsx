@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import LongForm from "@/components/browse/LongForm";
 import { FREE_SPLIT, PRO, pct, proPrice, proYearlyPrice } from "@/lib/plans";
 import { PAYOUT_DAY_OF_MONTH, RETURN_WINDOW_DAYS } from "@/lib/balance";

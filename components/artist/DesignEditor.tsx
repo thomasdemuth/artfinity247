@@ -2,7 +2,7 @@
 
 import { useUnsavedChanges } from "@/components/forms/useUnsavedChanges";
 import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { toast } from "sonner";
 import { failed, problemFrom, saved as savedToast } from "@/lib/feedback";
 import { EmptyState } from "@/components/studio/EmptyState";

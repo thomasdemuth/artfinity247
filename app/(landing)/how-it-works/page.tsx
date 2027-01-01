@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { Brushed } from "@/components/af/Brush";
 import SplitBar from "@/components/home/SplitBar";
 import ClaimHandle from "@/components/home/ClaimHandle";
 import WallLabel from "@/components/home/WallLabel";
 import { CARD_ROOMS, HERO_ROOM, roomPhoto } from "@/lib/scenes/roomPhotos";
-import { getHeroData } from "@/components/home/heroData";
+import { publicHero } from "@/lib/publicPages";
 import { SIZE_IN } from "@/components/art/pricing";
 import { breakdown, money, SIZE_NAME, type SizeKey } from "@/lib/earnings";
 import { PRINT_BUSINESS_DAYS, SHIP_BUSINESS_DAYS } from "@/lib/delivery";
@@ -57,7 +57,7 @@ function RoomShot({ photo, art }: { photo: string; art: { slug: string; imageUrl
 }
 
 export default async function HowItWorksPage() {
-  const { heroArt, markup } = await getHeroData();
+  const { heroArt, markup } = await publicHero();
   const qr = heroArt ? scanUrl(heroArt.slug, heroArt.artist.slug) : "https://theartfinity.com";
 
   return (

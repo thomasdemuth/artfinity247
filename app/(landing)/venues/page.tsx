@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import PageHead, { EmptyCanvas } from "@/components/browse/PageHead";
-import { publicVenues } from "@/lib/venues";
+import { publicVenues } from "@/lib/publicPages";
 import { UrlSort } from "@/components/browse/UrlSort";
 
 export const dynamic = "force-dynamic";

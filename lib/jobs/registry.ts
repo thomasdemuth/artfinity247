@@ -1,6 +1,7 @@
 // Every scheduled job: what it does, when it runs, and the function behind it. Server only.
 // Each one has a cron route at /api/cron/<name> (CRON_SECRET, see lib/jobs/cron.ts) listed in vercel.json with the
-// same schedule, and a "Run now" button on /admin/jobs. Schedules are UTC (Vercel cron); `when` says it in New York time.
+// same schedule, and a "Run now" button on /admin/jobs. Jobs in the same hour sit minutes apart on purpose: each one
+// wakes the database, which then stays on (and counts against the plan) for 5 minutes. Schedules are UTC (Vercel cron); `when` says it in New York time.
 import { isDigestHour, sendWeeklyDigests } from "@/lib/digest";
 import { JOB as RETRY_JOB, retryWorkOrders } from "@/lib/jobs/workOrderRetries";
 import { JOB as STUCK_JOB, sweepStuckOrders } from "@/lib/jobs/stuckOrders";
@@ -41,16 +42,16 @@ export const JOBS: JobDef[] = [
     name: PRODIGI_JOB,
     label: "Prodigi order sync",
     description: "Checks every Prodigi order that hasn't shipped and applies its status: tracking marks it shipped and emails the buyer, cancellations and problems raise alerts. Catches any callback Prodigi missed. Skipped unless PRINTER_PROVIDER=prodigi.",
-    schedule: "37 14 * * *",
-    when: "Daily at 9:37am New York (10:37am in summer)",
+    schedule: "10 14 * * *",
+    when: "Daily at 9:10am New York (10:10am in summer)",
     run: runProdigiSync,
   },
   {
     name: STUCK_JOB,
     label: "Stuck orders sweep",
     description: "Alerts for orders not sent to the printer after 24h, at the lab 5 business days with no tracking, or shipped 10+ days without delivery.",
-    schedule: "23 12 * * *",
-    when: "Daily at 7:23am New York (8:23am in summer)",
+    schedule: "10 12 * * *",
+    when: "Daily at 7:10am New York (8:10am in summer)",
     run: sweepStuckOrders,
   },
   {

@@ -1,5 +1,5 @@
 import Image from "@/components/ui/image";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import SensitiveImage from "@/components/site/SensitiveImage";
 import { cn } from "@/lib/utils";
 import { money, type ArtistWork } from "./data";

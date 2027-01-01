@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode, type SyntheticEvent } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { Check, ChevronDown, Download, ImageIcon, Loader2, Lock, Plus, Printer } from "lucide-react";
 import { errorText, failed, problemFrom, saved as savedToast } from "@/lib/feedback";

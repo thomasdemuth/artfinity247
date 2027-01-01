@@ -1,6 +1,6 @@
 // /collector/sign-in — email a one-time sign-in link to a buyer's collection. Never needed to buy.
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { redirect } from "next/navigation";
 import { getCollector, safeNext } from "@/lib/collector";
 import { rewardSettings } from "@/lib/collectorRewards";

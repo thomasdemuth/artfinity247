@@ -1,7 +1,7 @@
 "use client";
 
 import { ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Minus, Plus } from "lucide-react";
 import { useCart } from "@/components/contexts";
 import SensitiveImage from "@/components/site/SensitiveImage";

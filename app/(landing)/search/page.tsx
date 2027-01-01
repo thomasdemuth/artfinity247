@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Search } from "lucide-react";
 import { ArtGrid } from "@/components/browse/ArtCard";
 import { Avatar } from "@/components/browse/ArtistCard";
 import PageHead, { EmptyCanvas, Pager } from "@/components/browse/PageHead";
-import { ART_SORTS, artSort, getArt, getArtists, getCities } from "@/components/browse/data";
+import { ART_SORTS, artSort } from "@/components/browse/data";
+import { publicArt, publicArtists, publicCities } from "@/lib/publicPages";
 import { UrlSort } from "@/components/browse/UrlSort";
 import SearchTypeahead from "@/components/forms/SearchTypeahead";
 import AiArtToggle from "@/components/browse/AiArtToggle";
@@ -20,10 +21,10 @@ export default async function SearchPage(props: { searchParams: Promise<Record<s
   const sort = artSort(searchParams.sort);
   const showAi = await showAiArt();
   const [{ art, total, pages }, artists, cities] = q
-    ? await Promise.all([getArt({ q, page, sort, showAi }), page === 1 ? getArtists({ q, pieces: 0, take: 12 }) : Promise.resolve([]), getCities()])
-    : [{ art: [], total: 0, pages: 1 }, [], await getCities()];
+    ? await Promise.all([publicArt({ q, page, sort, showAi }), page === 1 ? publicArtists({ q, pieces: 0, take: 12 }) : Promise.resolve([]), publicCities()])
+    : [{ art: [], total: 0, pages: 1 }, [], await publicCities()];
   // Newest prints: on the empty search page, and under a search that found nothing.
-  const popular = q && (art.length || page > 1) ? [] : (await getArt({ perPage: 8, showAi })).art;
+  const popular = q && (art.length || page > 1) ? [] : (await publicArt({ perPage: 8, showAi })).art;
   const matchCities = q ? cities.filter((c) => c.name.toLowerCase().includes(q.toLowerCase())) : [];
 
   return (

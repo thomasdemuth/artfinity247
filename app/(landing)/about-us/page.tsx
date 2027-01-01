@@ -1,18 +1,16 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { prisma } from "@/lib/prisma";
+import Link from "@/components/ui/link";
 import { Brushed } from "@/components/af/Brush";
-import { PUBLIC_ART, displayName } from "@/components/browse/data";
+import { displayName } from "@/components/browse/data";
 import { basePrices } from "@/lib/artwork_price";
 import PrintWall from "@/components/home/PrintWall";
 import { Dabs } from "@/components/reviews/ReviewStars";
 import { breakdown, money, moneyRound } from "@/lib/earnings";
-import { itemBreakdown } from "@/lib/sales";
 import { getArtistSplit } from "@/lib/revenue";
 import { PRO } from "@/lib/plans";
 import { HELP_DAYS_AFTER_DELIVERY } from "@/lib/reprintFormat";
+import { publicAbout } from "@/lib/publicPages";
 import { COMPANY, STORY, TEAM } from "@/lib/about";
-import { FEATURED_OK } from "@/lib/aiUse";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -22,37 +20,8 @@ export const metadata: Metadata = {
 
 const pct = (n: number) => `${Math.round(n * 100)}%`;
 
-async function getStats() {
-  const liveArtist = { role: "USER" as const, closedAt: null, suspendedAt: null, artworks: { some: { status: "APPROVED" as const } } };
-  const [artists, cities, items, reviews] = await Promise.all([
-    prisma.artist.count({ where: liveArtist }),
-    prisma.artist.findMany({ where: { ...liveArtist, citySlug: { not: "" } }, distinct: ["citySlug"], select: { citySlug: true } }),
-    prisma.orderItem.findMany({
-      where: { order: { kind: "retail", paymentStatus: "paid" } },
-      select: { lineTotal: true, unitPrice: true, quantity: true, size: true, frameChosen: true, artistSplit: true, order: { select: { createdAt: true } } },
-    }),
-    prisma.review.aggregate({ where: { status: "published" }, _avg: { rating: true }, _count: true }),
-  ]);
-  let prints = 0;
-  let earned = 0;
-  for (const i of items) {
-    const b = itemBreakdown({ ...i, orderDate: i.order.createdAt });
-    prints += b.quantity;
-    earned += b.artistShare;
-  }
-  return { artists, cities: cities.length, prints, earned, rating: reviews._avg.rating ?? 0, reviewCount: reviews._count };
-}
-
 export default async function AboutPage() {
-  const [art, stats] = await Promise.all([
-    prisma.artwork.findMany({
-      where: { ...PUBLIC_ART, ...FEATURED_OK, status: "APPROVED", sensitive: { isEmpty: true } },
-      orderBy: { createdAt: "desc" },
-      take: 16,
-      select: { slug: true, title: true, imageUrl: true, artistId: true, markupSmall: true, artist: { select: { slug: true, name: true, artist_name: true } } },
-    }),
-    getStats(),
-  ]);
+  const { art, stats } = await publicAbout();
   // one piece per artist first, so the wall shows range
   const seen = new Set<string>();
   const wall = [...art.filter((a) => !seen.has(a.artistId) && seen.add(a.artistId)), ...art].filter((a, i, all) => all.findIndex((b) => b.slug === a.slug) === i)

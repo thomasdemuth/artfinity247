@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { collectionPath } from "@/lib/urls";
 import SensitiveImage from "@/components/site/SensitiveImage";
 import { getPublicCollections, type PublicCollectionCard } from "@/components/collections/data";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { CARD_ROOMS, roomPhoto } from "@/lib/scenes/roomPhotos";
 
 export type CityCard = { slug: string; name: string; pieces: number; art: { slug: string; title: string; imageUrl: string }[] };

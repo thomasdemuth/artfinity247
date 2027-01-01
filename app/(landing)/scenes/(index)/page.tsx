@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import PageHead, { EmptyCanvas } from "@/components/browse/PageHead";
-import { getArt, getCities } from "@/components/browse/data";
+import { publicScenes } from "@/lib/publicPages";
 import { CARD_ROOMS, roomPhoto } from "@/lib/scenes/roomPhotos";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { alternates: { canonical: "/scenes" }, title: "Art by neighborhood and city", description: "Prints by independent artists, sorted by neighborhood and city." };
 
 export default async function ScenesPage() {
-  const cities = await getCities();
-  const withArt = await Promise.all(cities.map(async (c) => ({ ...c, art: (await getArt({ city: c.slug, perPage: 12, featured: true })).art.find((a) => !a.sensitive.length) })));
+  const withArt = await publicScenes();
 
   return (
     <div className="pb-20">

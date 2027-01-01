@@ -2,7 +2,7 @@
 
 // "Was this helpful?" One vote per article per browser (remembered in localStorage), sent to /api/help/feedback.
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ThumbsDown, ThumbsUp } from "lucide-react";
 
 type Vote = "up" | "down";

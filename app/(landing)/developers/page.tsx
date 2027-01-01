@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ArrowRight } from "lucide-react";
 import { BrushStroke } from "@/components/af/Brush";
 import Code from "@/components/devtools/Code";
 import EmbedBuilder, { type Kind } from "@/components/devtools/EmbedBuilder";
-import { getExamples } from "@/components/devtools/examples";
-import { PROD_RATE_LIMIT, MAX_LIMIT, DEFAULT_LIMIT, PUBLIC_ARTWORK } from "@/components/devtools/publicApi";
+import { PROD_RATE_LIMIT, MAX_LIMIT, DEFAULT_LIMIT } from "@/components/devtools/publicApi";
 import { SCRIPT_TAG, SITE, plainBuyLink } from "@/components/devtools/snippets";
 import { MAX_COLUMNS, MAX_COUNT } from "@/lib/embed/options";
 import { SEARCH_DEFAULT_LIMIT, SEARCH_MAX_LIMIT } from "@/lib/artworkSearch";
-import { prisma } from "@/lib/prisma";
+import { publicDevelopers } from "@/lib/publicPages";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -67,15 +66,7 @@ function Endpoint({ path, line, params, req, res }: { path: string; line: string
 }
 
 export default async function DevelopersPage() {
-  const ex = await getExamples();
-  const artworks = ex
-    ? await prisma.artwork.findMany({
-        where: { ...PUBLIC_ARTWORK, artist: { slug: ex.handle } },
-        orderBy: { createdAt: "desc" },
-        take: 8,
-        select: { slug: true, title: true, imageUrl: true, sensitive: true },
-      })
-    : [];
+  const { ex, artworks } = await publicDevelopers();
   const picks = artworks.map((a) => ({ ...a, slug: a.slug! }));
   const collections = ex?.collectionSlug ? [{ slug: ex.collectionSlug, title: ex.collectionTitle ?? ex.collectionSlug, count: ex.collectionCount }] : [];
   const embeds = EMBEDS.filter((e) => e.kind !== "collection" || collections.length);

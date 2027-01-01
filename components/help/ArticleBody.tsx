@@ -1,6 +1,6 @@
 // Renders the help center's markdown-lite bodies (format notes in content/help/types.ts). No dependencies, no HTML strings.
 import type { ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 
 export type Heading = { id: string; text: string };
 

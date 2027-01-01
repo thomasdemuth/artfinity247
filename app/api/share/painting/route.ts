@@ -4,14 +4,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import sharp from "sharp";
 import { getUserFromCookie } from "@/lib/auth";
-import { canSee, findShareArt, paintingSource } from "../_lib";
+import { canSee, paintingSource } from "../_lib";
+import { sharedArt } from "@/lib/publicPages";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   const slug = req.nextUrl.searchParams.get("art") || "";
-  const row = slug ? await findShareArt(slug) : null;
+  const row = slug ? await sharedArt(slug) : null;
   if (!row) return NextResponse.json({ error: "That piece isn't approved or was removed. Pick another.", code: "art_not_found" }, { status: 404 });
   const isPublic = row.status === "APPROVED";
   if (!isPublic && !canSee(row, await getUserFromCookie())) return NextResponse.json({ error: "That piece isn't approved or was removed. Pick another.", code: "art_not_found" }, { status: 404 });

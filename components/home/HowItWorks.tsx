@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { breakdown, money, type SizeKey } from "@/lib/earnings";
 import { artImage } from "@/lib/artImage";
 import { cn } from "@/lib/utils";

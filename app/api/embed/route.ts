@@ -11,7 +11,8 @@ import { parseEmbedUrl, type EmbedTarget } from "@/lib/embed/target";
 import { EMBED_DEFAULTS, estimateHeight } from "@/lib/embed/options";
 import { displayName } from "@/components/devtools/publicApi";
 import { findEmbedArtist } from "@/app/embed/_data";
-import { baseUrl, findShareArt } from "../share/_lib";
+import { baseUrl } from "../share/_lib";
+import { sharedArt } from "@/lib/publicPages";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -48,7 +49,7 @@ export async function GET(req: NextRequest) {
   const common = { version: "1.0", type: "rich", provider_name: "Artfinity", provider_url: base };
 
   if (target.kind === "art") {
-    const row = await findShareArt(target.slug);
+    const row = await sharedArt(target.slug);
     if (!row || row.status !== "APPROVED") return notFound();
     const width = Math.max(240, Math.min(maxW || 320, 480));
     let height = Math.round(width * 1.44);

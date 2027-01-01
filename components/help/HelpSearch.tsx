@@ -3,7 +3,7 @@
 // Client-side search over the help articles: titles, summaries and bodies. No dependency.
 // Each query word must match somewhere (exact substring, a word prefix, a synonym, or one typo in a title/summary word).
 import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Search, X } from "lucide-react";
 import type { SearchDoc } from "@/content/help";
 

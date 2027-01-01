@@ -2,7 +2,7 @@
 // The signed link stands in for a buyer account (lib/reviews.ts). Reviews open once the order is delivered,
 // or shipped and two weeks old; until then the page just says the print is on its way.
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { prisma } from "@/lib/prisma";
 import { canEdit, cityFromAddress, reviewState, shortName, verifyReview } from "@/lib/reviews";
 import { sizeWords } from "@/lib/artistEmails";

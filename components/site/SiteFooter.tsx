@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import Logo from "@/components/af/Logo";
 import { DabRow } from "@/components/browse/PageHead";
 import { useSensitivePref } from "@/components/site/useSensitivePref";

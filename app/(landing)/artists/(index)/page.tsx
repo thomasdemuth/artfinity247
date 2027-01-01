@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { X } from "lucide-react";
 import ArtistCard, { YourSpotCard } from "@/components/browse/ArtistCard";
 import PageHead, { EmptyCanvas, Pager } from "@/components/browse/PageHead";
-import { artistSort, getArtistPage, getCities } from "@/components/browse/data";
+import { artistSort } from "@/components/browse/data";
 import ArtSearch from "@/components/browse/ArtSearch";
-import { getTrustBySlug } from "@/lib/artistTrust";
+import { publicArtistsPage, publicCities, publicTrust } from "@/lib/publicPages";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { alternates: { canonical: "/artists" }, title: "Artists", description: "Independent artists selling prints on Artfinity." };
@@ -16,8 +16,8 @@ export default async function ArtistsPage(props: { searchParams: Promise<Record<
   const city = searchParams.city || undefined;
   const sort = artistSort(searchParams.sort);
   const verified = searchParams.verified === "1";
-  const [{ artists, total, pages, page }, cities] = await Promise.all([getArtistPage({ q, city, sort, verified, page: Math.max(1, parseInt(searchParams.page || "1", 10) || 1) }), getCities()]);
-  const trust = await getTrustBySlug(artists.map((a) => a.slug));
+  const [{ artists, total, pages, page }, cities] = await Promise.all([publicArtistsPage({ q, city, sort, verified, page: Math.max(1, parseInt(searchParams.page || "1", 10) || 1) }), publicCities()]);
+  const trust = await publicTrust(artists.map((a) => a.slug));
   const link = (o: { q?: string; city?: string; verified?: boolean; page?: number } = {}) => {
     const v = { q, city, verified, ...o };
     const s = new URLSearchParams();

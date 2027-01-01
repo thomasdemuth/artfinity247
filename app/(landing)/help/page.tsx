@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ArrowRight } from "lucide-react";
 import HelpSearch from "@/components/help/HelpSearch";
 import { HelpHeader, StillStuck } from "@/components/help/HelpShell";

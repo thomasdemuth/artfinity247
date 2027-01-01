@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import LongForm from "@/components/browse/LongForm";
 import AppConfigs from "@/db/json/AppConfigs.json";
 

@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { BrushStroke, Splotch } from "@/components/af/Brush";
 import { cn } from "@/lib/utils";
 import AppConfigs from "@/db/json/AppConfigs.json";

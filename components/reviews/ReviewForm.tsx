@@ -2,7 +2,7 @@
 
 // The buyer's side of /review/[orderId]: one card per print with paint-dab rating, a few words and an optional wall photo.
 import { useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Camera, X } from "lucide-react";
 import { uploadImage } from "@/components/media/uploadImage";
 import { BrushStroke } from "@/components/af/Brush";

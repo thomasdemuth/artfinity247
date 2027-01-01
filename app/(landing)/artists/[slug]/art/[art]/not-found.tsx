@@ -1,20 +1,12 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import SiteHeader from "@/components/site/SiteHeader";
 import Image from "@/components/ui/image";
-import { prisma } from "@/lib/prisma";
+import { publicPicks } from "@/lib/publicPages";
 import { BrushStroke } from "@/components/af/Brush";
 import { artPath } from "@/lib/urls";
-import { FEATURED_OK } from "@/lib/aiUse";
 
 export default async function ArtNotFound() {
-  const picks = await prisma.artwork
-    .findMany({
-      where: { status: "APPROVED", ...FEATURED_OK, sensitive: { isEmpty: true }, slug: { not: null } },
-      orderBy: { createdAt: "desc" },
-      take: 4,
-      select: { slug: true, title: true, imageUrl: true, artist: { select: { slug: true } } },
-    })
-    .catch(() => []);
+  const picks = await publicPicks().catch(() => []);
 
   return (
     <>

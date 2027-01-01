@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
-import { prisma } from "@/lib/prisma";
+import { publicSitemap } from "@/lib/publicPages";
 import { artistUrl, artUrl, SITE_URL } from "@/lib/urls";
 import { HELP_ARTICLES, HELP_SECTIONS, articleHref } from "@/content/help";
 
+// Made per request so the build needs no database; what it lists is remembered (lib/publicPages.ts).
 export const dynamic = "force-dynamic";
-export const revalidate = 3600;
 
 const STATIC: [string, number][] = [
   ["/", 1],
@@ -29,21 +29,8 @@ const STATIC: [string, number][] = [
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [artworks, artists] = await Promise.all([
-    prisma.artwork.findMany({
-      where: { status: "APPROVED", slug: { not: null }, artist: { closedAt: null, suspendedAt: null } },
-      select: { slug: true, createdAt: true, artist: { select: { slug: true } } },
-      orderBy: { createdAt: "desc" },
-      take: 45_000,
-    }),
-    prisma.artist.findMany({
-      where: { closedAt: null, suspendedAt: null, role: "USER", artworks: { some: { status: "APPROVED" } } },
-      select: { slug: true, createdAt: true },
-      take: 5_000,
-    }),
-  ]).catch(() => [[], []] as const);
-  // Partner venues (lib/venues.ts): public pages for the active ones.
-  const venues = await prisma.venue.findMany({ where: { active: true }, select: { slug: true, createdAt: true } }).catch(() => []);
+  // If the database can't answer, the fixed pages are still listed (and nothing is remembered).
+  const { artworks, artists, venues } = await publicSitemap().catch(() => ({ artworks: [], artists: [], venues: [] }));
 
   return [
     ...STATIC.map(([path, priority]) => ({ url: `${SITE_URL}${path === "/" ? "" : path}`, changeFrequency: "weekly" as const, priority })),

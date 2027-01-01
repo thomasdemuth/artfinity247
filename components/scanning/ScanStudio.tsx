@@ -3,7 +3,7 @@
 // each booking through requested → confirmed (pay) → paid → scanning → delivered → returned, with the next step and its
 // button on every state. Server side: lib/scanning.server.ts.
 import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { Check, ImageOff, Loader2, Minus, Plus, Trash2 } from "lucide-react";
 import { BrushStroke } from "@/components/af/Brush";

@@ -1,6 +1,6 @@
 // Average rating as five paint dabs (partly filled for the fraction) plus "4.8 · 23 reviews".
 // Works in server and client components. Renders nothing when there are no reviews, unless `empty` is given.
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { cn } from "@/lib/utils";
 import { ratingLabel } from "./format";
 

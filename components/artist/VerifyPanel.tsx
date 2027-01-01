@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { Check } from "lucide-react";
 import { uploadImage } from "@/components/media/uploadImage";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import VerifiedBadge from "@/components/af/VerifiedBadge";

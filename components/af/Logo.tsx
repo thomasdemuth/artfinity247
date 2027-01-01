@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { cn } from "@/lib/utils";
 import { LOCKUP_MARK_TRANSFORM, LOCKUP_VIEWBOX, MARK_A, MARK_PAINT, MARK_SWATCH, WORDMARK } from "@/lib/brand/mark";
 

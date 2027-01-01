@@ -5,7 +5,7 @@ import ReviewStars from "@/components/reviews/ReviewStars";
 import MerchPreview from "@/components/art/MerchPreview";
 import SortableReviews, { ReviewSortPill, useReviewSort } from "@/components/reviews/SortableReviews";
 import type { PublicReview, ReviewSummary } from "@/components/reviews/format";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import Image from "@/components/ui/image";
 import { isCloudinary } from "@/lib/cloudinaryImage";
 import { useRouter } from "next/navigation";

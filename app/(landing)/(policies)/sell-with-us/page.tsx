@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ChevronDown } from "lucide-react";
 import { Brushed } from "@/components/af/Brush";
 import ClaimHandle from "@/components/home/ClaimHandle";

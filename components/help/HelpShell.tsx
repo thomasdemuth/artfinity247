@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ChevronRight } from "lucide-react";
 import { BrushStroke, Splotch } from "@/components/af/Brush";
 import { HELP_SECTIONS } from "@/content/help/sections";

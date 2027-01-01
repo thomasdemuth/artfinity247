@@ -25,6 +25,8 @@ registerHooks({
     }
     const file = base && findFile(base);
     if (file) return nextResolve(pathToFileURL(file).href, context);
+    // "next/cache", "next/server"...: Next's own bundler adds the ".js"; plain Node needs it spelled out.
+    if (/^next\/[a-z]+$/.test(specifier)) return nextResolve(`${specifier}.js`, context);
     return nextResolve(specifier, context);
   },
 });

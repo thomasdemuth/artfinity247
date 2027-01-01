@@ -1,7 +1,7 @@
 // /collector — "Your collection": a signed-in buyer's orders (matched by their verified email), the artists they follow,
 // their wishlist and, when switched on, reward progress. Optional: buying never needs it (lib/collector.ts).
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { prisma } from "@/lib/prisma";
 import { ordersWhere, requireCollector } from "@/lib/collector";
 import { rewardStatus } from "@/lib/collectorRewards";

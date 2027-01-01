@@ -5,7 +5,7 @@
 // One shared fetch per page load tells every heart what's saved (no provider needed).
 import { FormEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Heart, X } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";

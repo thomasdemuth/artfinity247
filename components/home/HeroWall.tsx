@@ -1,9 +1,10 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { artImage } from "@/lib/artImage";
 import { money, type SizeKey } from "@/lib/earnings";
 import { artPath } from "@/lib/urls";
 import { fromPrice } from "@/components/qr/card";
-import { getWallArt, type HeroArt } from "./heroData";
+import type { HeroArt } from "./heroData";
+import { publicWall } from "@/lib/publicPages";
 import { pieceInfo, pieceLabel } from "./pieces";
 import s from "./HeroWall.module.css";
 
@@ -24,7 +25,7 @@ export default async function HeroWall({ art, markup }: { art: HeroArt | null; m
   const info = pieceInfo(art, markup);
   const href = art ? artPath(art.artist.slug, art.slug) : "/art";
   const label = await pieceLabel(art, markup, "hero");
-  const around = await getWallArt(FRAMES.length, art?.slug);
+  const around = await publicWall(FRAMES.length, art?.slug);
   const by = art ? `${info.title} by ${info.artist}` : info.title;
   return (
     <div className={s.wall}>

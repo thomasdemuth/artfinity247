@@ -5,9 +5,9 @@
 // autosize=1 (sized by its content instead of filling a fixed iframe; public/embed.js adds it and resizes the frame).
 import { NextRequest } from "next/server";
 import { artLink, dollars } from "@/components/share/shareData";
-import { baseUrl, findShareArt, paintingSource } from "@/app/api/share/_lib";
+import { baseUrl, paintingSource } from "@/app/api/share/_lib";
 import { parseTheme } from "@/components/artist/theme";
-import { prisma } from "@/lib/prisma";
+import { publicArtistTheme, sharedArt } from "@/lib/publicPages";
 import { esc } from "@/lib/embed/html";
 import { parseBool, parseEmbedOptions, resolveAccent, type Accent, type EmbedTheme } from "@/lib/embed/options";
 import { embedDocument, embedHeaders } from "@/lib/embed/render";
@@ -54,7 +54,7 @@ export async function GET(req: NextRequest, props: { params: Promise<{ slug: str
   try {
     slug = decodeURIComponent(params.slug);
   } catch {}
-  const row = slug ? await findShareArt(slug).catch(() => null) : null;
+  const row = slug ? await sharedArt(slug).catch(() => null) : null;
   const base = baseUrl(req);
   if (!row || row.status !== "APPROVED") {
     const body = `<div class="c"><h1>This piece isn't available</h1><a class="by" href="${esc(base)}" target="_blank" rel="noopener"><i></i>artfinity</a></div>`;
@@ -63,7 +63,7 @@ export async function GET(req: NextRequest, props: { params: Promise<{ slug: str
   const { art } = row;
   const [src, owner] = await Promise.all([
     paintingSource(art.imageUrl).catch(() => null),
-    prisma.artist.findUnique({ where: { slug: art.handle }, select: { pageTheme: true } }).catch(() => null),
+    publicArtistTheme(art.handle).catch(() => null),
   ]);
   const accent = owner ? resolveAccent(accentOpt, parseTheme(owner.pageTheme).accent) : accentOpt ? resolveAccent(accentOpt) : GARNET;
   const dims = src ? ` width="${src.w}" height="${src.h}"` : "";

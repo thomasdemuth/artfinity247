@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { previewImage, sharePreview } from "@/lib/og";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import SiteHeader from "@/components/site/SiteHeader";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import SensitiveImage from "@/components/site/SensitiveImage";
 import EditionBadge from "@/components/art/EditionBadge";
 import { BrushStroke } from "@/components/af/Brush";
-import { getPublicCollection, type PublicWork } from "@/components/collections/data";
-import { editionsFor } from "@/lib/editions";
+import type { PublicWork } from "@/components/collections/data";
+import { publicCollection } from "@/lib/publicPages";
 import type { Edition } from "@/lib/editionFormat";
 import { money } from "@/lib/earnings";
 import { cn } from "@/lib/utils";
@@ -30,7 +30,7 @@ type Props = { params: Promise<{ slug: string; collection: string }>; searchPara
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params;
-  const data = await getPublicCollection(params.slug, params.collection).catch(() => null);
+  const data = await publicCollection(params.slug, params.collection).catch(() => null);
   if (!data) return { title: "Collection" };
   const { artist, collection } = data;
   const description = collection.description || `${collection.works.length} works by ${artist.name}. Prints with free US shipping.`;
@@ -127,10 +127,9 @@ function Neighbor({ dir, artistSlug, c }: { dir: "prev" | "next"; artistSlug: st
 export default async function CollectionPage(props: Props) {
   const searchParams = await props.searchParams;
   const params = await props.params;
-  const data = await getPublicCollection(params.slug, params.collection);
+  const data = await publicCollection(params.slug, params.collection);
   if (!data) notFound();
-  const { artist, collection, prev, next } = data;
-  const editions = await editionsFor(collection.works.map((w) => ({ id: w.id, editionSize: w.editionSize })));
+  const { artist, collection, prev, next, editions } = data;
   const n = collection.works.length;
   const sort = searchParams?.sort;
   const works = sort === "price-asc" || sort === "price-desc"

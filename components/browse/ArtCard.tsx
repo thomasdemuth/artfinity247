@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { headers } from "next/headers";
 import SensitiveImage from "@/components/site/SensitiveImage";
 import { artImage } from "@/lib/artImage";
@@ -7,10 +7,10 @@ import { cn } from "@/lib/utils";
 import { artistPath, artPath } from "@/lib/urls";
 import type { CardArt } from "./data";
 import { InlineBadges } from "@/components/artist/TrustBlock";
-import { getTrustBySlug, type Trust } from "@/lib/artistTrust";
+import type { Trust } from "@/lib/artistTrust";
+import { publicEditions, publicTrust } from "@/lib/publicPages";
 import EditionBadge from "@/components/art/EditionBadge";
 import AiBadge, { AI_CORNER } from "@/components/art/AiBadge";
-import { editionsFor } from "@/lib/editions";
 import type { Edition } from "@/lib/editionFormat";
 import WishlistHeart from "@/components/collector/WishlistHeart";
 import Masonry from "./Masonry";
@@ -86,8 +86,8 @@ export default function ArtCard({ art, className, priority = false, showPrice = 
 /** Server component: one batched trust lookup for the whole grid, so artist names carry their badges. */
 export async function ArtGrid({ art, className }: { art: CardArt[]; className?: string }) {
   const [trust, editions] = await Promise.all([
-    getTrustBySlug(art.map((a) => a.artist.slug)),
-    editionsFor(art.map((a) => ({ id: a.id, editionSize: a.editionSize ?? null }))),
+    publicTrust(art.map((a) => a.artist.slug)),
+    publicEditions(art.map((a) => ({ id: a.id, editionSize: a.editionSize ?? null }))),
   ]);
   // Masonry: each piece at its own shape. Phones start in two columns and desktops in four; the browser
   // corrects the guess for tablets before the first paint.

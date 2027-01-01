@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import LongForm from "@/components/browse/LongForm";
 import { PRINT_BUSINESS_DAYS, SHIP_BUSINESS_DAYS } from "@/lib/delivery";
 import { HELP_DAYS_AFTER_DELIVERY } from "@/lib/reprintFormat";

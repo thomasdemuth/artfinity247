@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { X } from "lucide-react";
 import ArtSearch from "@/components/browse/ArtSearch";
 import { ArtGrid } from "@/components/browse/ArtCard";
 import CodeNote from "@/components/qr/CodeNote";
 import PageHead, { EmptyCanvas, Pager } from "@/components/browse/PageHead";
-import { artSort, getArt, getCities, priceBand, PRINT_SIZE_KEYS } from "@/components/browse/data";
+import { artSort, priceBand, PRINT_SIZE_KEYS } from "@/components/browse/data";
 import { SIZE_LABEL } from "@/components/art/pricing";
 import { prisma } from "@/lib/prisma";
+import { publicArt, publicCities } from "@/lib/publicPages";
 import { showAiArt } from "@/lib/aiUse.server";
 
 export const dynamic = "force-dynamic";
@@ -35,8 +36,8 @@ export default async function ArtPage(props: { searchParams: Promise<Record<stri
   const showAi = await showAiArt();
 
   const [{ art, total, pages }, cities, artistRow] = await Promise.all([
-    getArt({ q, city, sort, page, size, artistSlug: artist, verified, showAi, minCents: min != null ? min * 100 : undefined, maxCents: max != null ? max * 100 + 99 : undefined }),
-    getCities(),
+    publicArt({ q, city, sort, page, size, artistSlug: artist, verified, showAi, minCents: min != null ? min * 100 : undefined, maxCents: max != null ? max * 100 + 99 : undefined }),
+    publicCities(),
     artist ? prisma.artist.findUnique({ where: { slug: artist }, select: { name: true, artist_name: true } }) : null,
   ]);
   const filtered = !!(q || city || min != null || max != null || size || artist || verified);

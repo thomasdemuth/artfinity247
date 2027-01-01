@@ -1,6 +1,6 @@
 // /collector/settings — the email on the collection, sign out, and deleting the collection (wishlist goes, orders stay).
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { prisma } from "@/lib/prisma";
 import { requireCollector } from "@/lib/collector";
 import { DeleteCollection, SignOutButton } from "@/components/collector/CollectorActions";

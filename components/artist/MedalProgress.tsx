@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { BrushStroke } from "@/components/af/Brush";
 import Medal, { MEDAL_PAINT } from "@/components/af/Medal";
 import VerifiedBadge from "@/components/af/VerifiedBadge";

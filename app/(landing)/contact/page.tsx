@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Mail, MapPin } from "lucide-react";
 import ContactForm from "@/components/browse/ContactForm";
 import { getAppConfigs } from "@/db/query";

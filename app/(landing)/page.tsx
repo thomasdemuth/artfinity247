@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { prisma } from "@/lib/prisma";
-import { basePrices } from "@/lib/artwork_price";
+import Link from "@/components/ui/link";
 import { Brushed } from "@/components/af/Brush";
 import { HungArt } from "@/components/browse/ArtCard";
 import ClaimHandle from "@/components/home/ClaimHandle";
@@ -9,43 +7,16 @@ import CodeNote from "@/components/qr/CodeNote";
 import PrintWall from "@/components/home/PrintWall";
 import CityRow from "@/components/home/CityRow";
 import HeroWall from "@/components/home/HeroWall";
-import { getHeroData } from "@/components/home/heroData";
 import HowItWorks from "@/components/home/HowItWorks";
 import EarningsCalculator from "@/components/home/EarningsCalculator";
-import { getArtists, getCities, displayName, PUBLIC_ART } from "@/components/browse/data";
-import { FEATURED_OK } from "@/lib/aiUse";
+import { publicArtists, publicHero, publicHome } from "@/lib/publicPages";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: { absolute: "Artfinity · Sell prints of your art with a QR code" }, alternates: { canonical: "/" } };
 
-// Safe for work and made without AI: the home page is a featured spot (lib/aiUse.ts).
-const SAFE = { ...PUBLIC_ART, ...FEATURED_OK, sensitive: { isEmpty: true } };
-
-/** Most-sold approved, safe-for-work pieces for the grid under the hero. */
-async function getPopular() {
-  const rows = await prisma.artwork.findMany({
-    where: SAFE,
-    orderBy: [{ OrderItem: { _count: "desc" } }, { createdAt: "desc" }],
-    take: 8,
-    select: { slug: true, title: true, imageUrl: true, markupSmall: true, artist: { select: { slug: true, name: true, artist_name: true } } },
-  });
-  return rows.map((a) => ({ slug: a.slug!, handle: a.artist.slug, title: a.title, imageUrl: a.imageUrl, artist: displayName(a.artist), priceFrom: basePrices.small + (a.markupSmall ?? 0) }));
-}
-
-/** The biggest few places (NYC neighborhoods, cities elsewhere), each with a real piece. */
-async function getCityCards() {
-  const cities = (await getCities()).slice(0, 4);
-  return Promise.all(
-    cities.map(async (c) => ({
-      slug: c.slug, name: c.name, pieces: c.pieces,
-      art: (await prisma.artwork.findMany({ where: { ...SAFE, artist: { citySlug: c.slug } }, orderBy: { createdAt: "desc" }, take: 1, select: { slug: true, title: true, imageUrl: true } })).map((a) => ({ ...a, slug: a.slug! })),
-    })),
-  );
-}
-
 export default async function Home(props: { searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
   const searchParams = await props.searchParams;
-  const [{ heroArt, markup }, artists, popular, cities] = await Promise.all([getHeroData(), getArtists({ take: 4, pieces: 1, featured: true }), getPopular(), getCityCards()]);
+  const [{ heroArt, markup }, artists, { popular, cities }] = await Promise.all([publicHero(), publicArtists({ take: 4, pieces: 1, featured: true }), publicHome()]);
 
   return (
     <>

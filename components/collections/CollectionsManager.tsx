@@ -1,7 +1,7 @@
 "use client";
 
 import { DragEvent, FormEvent, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { collectionPath } from "@/lib/urls";
 import { errorText, failed, saved as savedToast, undoable, withUndo } from "@/lib/feedback";
 import { EmptyState } from "@/components/studio/EmptyState";

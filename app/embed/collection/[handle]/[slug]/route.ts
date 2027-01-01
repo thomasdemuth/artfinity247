@@ -4,8 +4,9 @@
 import { NextRequest } from "next/server";
 import { siteBase } from "@/components/devtools/publicApi";
 import { parseEmbedOptions, resolveAccent } from "@/lib/embed/options";
+import { publicCollectionEmbed } from "@/lib/publicPages";
 import { embedHeaders, renderEmbed, renderUnavailable } from "@/lib/embed/render";
-import { loadCollectionEmbed, param } from "../../../_data";
+import { param } from "../../../_data";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,7 +20,7 @@ export async function GET(
   const base = siteBase(req);
   let data;
   try {
-    data = await loadCollectionEmbed(param(params.handle), param(params.slug), o.count, base);
+    data = await publicCollectionEmbed(param(params.handle), param(params.slug), o.count, base);
   } catch (e) {
     console.error("[embed/collection]", e);
     return new Response(renderUnavailable(base, "This art could not load. Try again in a minute.", o.theme), { status: 500, headers: embedHeaders(false) });

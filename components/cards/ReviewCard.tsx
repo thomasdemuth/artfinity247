@@ -1,7 +1,7 @@
 import { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import Image from "@/components/ui/image";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import {
   Card,
   CardContent,

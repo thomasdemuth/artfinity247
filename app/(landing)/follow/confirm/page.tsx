@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { artistPath } from "@/lib/urls";
 import { artistDisplayName, artistFirstName, confirmFollow } from "@/lib/followers";
 import RememberFollow from "@/components/follow/RememberFollow";

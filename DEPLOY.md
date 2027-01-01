@@ -220,11 +220,13 @@ This deletes the stored handles for good. Don't edit the older files in `prisma/
 | `/api/cron/payouts` | 5th of the month, 15:17 | Pays connected artists through Stripe ("Pay all"), then emails a "Connect Stripe" reminder to artists whose money is held |
 | `/api/cron/admin-digest` | daily 12:07 | Admin email digest + alert sweep |
 | `/api/cron/work-order-retries` | daily 14:07 | Re-sends failed print-lab work orders (3 tries, then an alert) |
-| `/api/cron/prodigi-sync` | daily 14:37 | Checks open Prodigi orders (only with `PRINTER_PROVIDER=prodigi`) |
-| `/api/cron/stuck-orders` | daily 12:23 | Flags paid orders not sent to the printer |
+| `/api/cron/prodigi-sync` | daily 14:10 | Checks open Prodigi orders (only with `PRINTER_PROVIDER=prodigi`) |
+| `/api/cron/stuck-orders` | daily 12:10 | Flags paid orders not sent to the printer |
 | `/api/cron/artist-digest` | Mondays 13:00 | Weekly artist email (8am New York in winter, 9am in summer) |
 | `/api/cron/bookkeeping` | 1st of the month, 13:37 | Monthly books CSV email |
 | `/api/cron/social-publish` | daily 17:05 | Drafts and publishes Instagram posts (SOCIAL_SETUP.md) |
+
+Jobs in the same hour sit minutes apart on purpose: each one wakes the database, which stays on for 5 minutes after.
 
 They need `CRON_SECRET` set (Vercel sends it automatically). Crons only run on the **Production** deployment.
 
@@ -356,6 +358,32 @@ are up, and `503` when the database isn't. It shows no secrets.
 
 In UptimeRobot (free): **New monitor → HTTP(s)**, URL above, every 5 minutes, alert by email/SMS. Use keyword
 monitoring for `"status":"ok"` if you want to catch a degraded database too.
+
+The address asks the database at most once every 3 hours while all is well (`dbCheckedAt` says when it last answered), so
+a monitor doesn't keep it awake. It can therefore take up to 3 hours to notice that only the database is down. Once it
+has noticed, every call checks again until it's back. Don't point a monitor at a page or API that reads the database.
+
+---
+
+## 8b. Staying inside the database's monthly allowance
+
+Neon bills the time the database is **awake**, not the number of visits. It falls asleep 5 minutes after the last
+question. The Free plan includes 100 compute hours a month for each project: about 400 hours awake at the smallest size
+(0.25), and a month has about 730. So a database that never sleeps runs out around day 17, and every page that needs it
+fails until the next month. When you read this, check the current numbers on Neon's pricing page.
+
+What the site does about it: public pages remember what they read (`lib/publicCache.ts`), so most visits and nearly all
+search-engine crawlers don't wake the database. Anything an artist or admin changes on the site empties that memory, so
+the next visit shows the change. Checkout, orders, Studio and admin always ask the database.
+
+- **Changed something in Neon's SQL Editor?** The site can't see that. Public pages catch up within a day, or at once
+  if you save any piece or profile on the site, or redeploy.
+- **Neon → your project → Computes → Edit:** set the maximum size to 0.25 or 0.5. A bigger size uses the allowance faster.
+- **Neon → Usage:** look at it on the 10th and the 20th. Over a third by the 10th means you'll run out.
+- People opening an artist's or a piece's page still wake the database, because each view is counted. So do scans,
+  sales, searches and anyone working in Studio or admin.
+
+To check all this after changing the code: `pnpm cache:check` (the top of `scripts/cache-check.mjs` says how).
 
 ---
 

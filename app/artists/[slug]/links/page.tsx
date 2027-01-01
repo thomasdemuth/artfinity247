@@ -3,10 +3,9 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import LinkPage from "@/components/links/LinkPage";
-import { getLinksPage } from "@/components/links/data";
 import ViewBeacon from "@/components/analytics/ViewBeacon";
-import { prisma } from "@/lib/prisma";
-import Link from "next/link";
+import { publicLinks } from "@/lib/publicPages";
+import Link from "@/components/ui/link";
 import { getUserFromCookie } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +18,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params;
-  const d = await getLinksPage(params.slug);
+  const d = (await publicLinks(params.slug))?.data;
   if (!d) return { title: "Artist not found" };
   const description = d.bio ? d.bio.split(/(?<=[.!?])\s/)[0] : `Links and prints from ${d.name}.`;
   // Never put a sensitive piece in link previews.
@@ -45,17 +44,15 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function LinksRoute(props: Props) {
   const params = await props.params;
-  const data = await getLinksPage(params.slug);
-  if (!data) notFound();
-  const [artist, user] = await Promise.all([
-    prisma.artist.findUnique({ where: { slug: data.slug }, select: { id: true } }),
-    getUserFromCookie().catch(() => null),
-  ]);
-  const owner = !!artist && user?.id === artist.id;
+  const page = await publicLinks(params.slug);
+  if (!page) notFound();
+  const { data, artistId } = page;
+  const user = await getUserFromCookie().catch(() => null);
+  const owner = !!artistId && user?.id === artistId;
   const bare = data.links.length === 0;
   return (
     <>
-      {artist && <ViewBeacon artistId={artist.id} />}
+      {artistId && <ViewBeacon artistId={artistId} />}
       <LinkPage data={data} />
       {owner && (
         // Only the artist sees this: what the page is missing and the way to the editor.

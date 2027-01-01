@@ -1,13 +1,14 @@
 import { prisma } from "@/lib/prisma";
 import type { Metadata } from "next";
 import { previewImage, sharePreview } from "@/lib/og";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { movedHandle } from "@/lib/handleRedirects";
 import { artistPath, oembedAlternate } from "@/lib/urls";
 import SiteHeader from "@/components/site/SiteHeader";
 import { getUserFromCookie } from "@/lib/auth";
-import { bannerColor, getArtistPage, resolveBanner, venuesFor } from "@/components/artist/data";
+import { bannerColor, resolveBanner } from "@/components/artist/data";
+import { publicArtistPage } from "@/lib/publicPages";
 import { paint, parseTheme } from "@/components/artist/theme";
 import TrustBlock from "@/components/artist/TrustBlock";
 import Medal from "@/components/af/Medal";
@@ -17,15 +18,11 @@ import CodeNote from "@/components/qr/CodeNote";
 import ArtistAvatar from "@/components/artist/ArtistAvatar";
 import ArtistActions from "@/components/artist/ArtistActions";
 import ArtistSocials from "@/components/links/ArtistSocials";
-import { getArtistSocials } from "@/components/links/data";
 import ArtistTabs from "@/components/artist/ArtistTabs";
 import CollectionsTab from "@/components/collections/CollectionsTab";
-import { getPublicCollections } from "@/components/collections/data";
 import { WorkLayout } from "@/components/artist/WorkGrid";
-import { getReviews } from "@/lib/reviews";
 import ReviewStars from "@/components/reviews/ReviewStars";
 import ArtistReviews from "@/components/artist/ArtistReviews";
-import { activeFollowerCount } from "@/lib/followers";
 import ViewBeacon from "@/components/analytics/ViewBeacon";
 import { UrlSort } from "@/components/browse/UrlSort";
 import type { ArtistWork } from "@/components/artist/data";
@@ -59,7 +56,7 @@ function firstSentence(text: string) {
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params;
-  const a = await getArtistPage(params.slug);
+  const a = (await publicArtistPage(params.slug))?.artist;
   if (!a) return { title: "Artist not found" };
   const description = a.bio ? firstSentence(a.bio) : `Prints by ${a.name}${a.city ? `, ${a.city}` : ""}.`;
   // The banner piece (never a sensitive one), else their photo, else the Artfinity card.
@@ -94,16 +91,15 @@ function previewTheme(raw: string | string[] | undefined) {
 export default async function ArtistPage(props: Props) {
   const searchParams = await props.searchParams;
   const params = await props.params;
-  const artist = await getArtistPage(params.slug);
-  if (!artist) {
+  // The same for everyone, remembered between visits. Whose page it is and the preview below are looked up live.
+  const page = await publicArtistPage(params.slug);
+  if (!page) {
     // Renamed by an admin: the old handle keeps working.
     const moved = await movedHandle(params.slug);
     if (moved) permanentRedirect(artistPath(moved));
     notFound();
   }
-  const socials = await getArtistSocials(artist.id);
-  const collections = await getPublicCollections(artist.slug);
-  const { summary: rating, reviews } = await getReviews({ artistId: artist.id });
+  const { artist, socials, collections, venues, followers, reviews: { summary: rating, reviews } } = page;
 
   const me = await getUserFromCookie();
   const isOwner = !!me?.slug && me.slug.toLowerCase() === artist.slug.toLowerCase();
@@ -113,8 +109,6 @@ export default async function ArtistPage(props: Props) {
   const banner = preview ? resolveBanner(artist.works, theme) : artist.banner;
   const accent = paint(theme.accent);
   const trust = { ...artist.trust, medal: theme.showStats ? artist.trust.earned : null };
-  const venues = await venuesFor(artist.id);
-  const followers = await activeFollowerCount(artist.id);
   const tagline = artist.bio ? firstSentence(artist.bio) : "";
   const [cityShort, stateShort] = artist.city.split(",").map((s) => s.trim());
   const since = artist.memberSince.toLocaleDateString("en-US", { month: "long", year: "numeric" });

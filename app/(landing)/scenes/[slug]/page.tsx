@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { previewImage, sharePreview } from "@/lib/og";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import ArtFilters from "@/components/browse/ArtFilters";
@@ -8,9 +8,8 @@ import { showAiArt } from "@/lib/aiUse.server";
 import { ArtGrid } from "@/components/browse/ArtCard";
 import { Avatar } from "@/components/browse/ArtistCard";
 import PageHead, { EmptyCanvas, Pager } from "@/components/browse/PageHead";
-import { artSort, getArt, getArtists, getCities } from "@/components/browse/data";
-import { prisma } from "@/lib/prisma";
-import { placeName } from "@/lib/citySlug";
+import { artSort } from "@/components/browse/data";
+import { publicArt, publicArtists, publicCities } from "@/lib/publicPages";
 
 export const dynamic = "force-dynamic";
 
@@ -19,11 +18,10 @@ const humanize = (s: string) => s.split("-").map((w) => w.charAt(0).toUpperCase(
 export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const params = await props.params;
   const slug = decodeURIComponent(params.slug).toLowerCase();
-  const place = await prisma.artist.findFirst({ where: { citySlug: slug }, select: { city: true, state: true } }).catch(() => null);
-  const name = place?.city ? placeName(place) : humanize(slug);
+  const name = (await publicCities().catch(() => [])).find((c) => c.slug === slug)?.name ?? humanize(slug);
   const title = `Art from ${name}`;
   const description = `Prints by independent artists in ${name}.`;
-  const { art } = await getArt({ city: decodeURIComponent(params.slug), perPage: 6, featured: true }).catch(() => ({ art: [] as Awaited<ReturnType<typeof getArt>>["art"] }));
+  const { art } = await publicArt({ city: decodeURIComponent(params.slug), perPage: 6, featured: true }).catch(() => ({ art: [] as Awaited<ReturnType<typeof publicArt>>["art"] }));
   const image = previewImage(...art.map((a) => ({ url: a.imageUrl, alt: `${a.title}, by ${a.artist.name}`, sensitive: a.sensitive })));
   return { title, description, ...sharePreview({ title, description, url: `/scenes/${params.slug}`, image }) };
 }
@@ -40,9 +38,9 @@ export default async function ScenePage(
   const showAi = await showAiArt();
 
   const [cities, { art, total, pages }, artists] = await Promise.all([
-    getCities(),
-    getArt({ city: slug, q, sort, page, showAi }),
-    getArtists({ city: slug, pieces: 0 }),
+    publicCities(),
+    publicArt({ city: slug, q, sort, page, showAi }),
+    publicArtists({ city: slug, pieces: 0 }),
   ]);
   const city = cities.find((c) => c.slug === slug);
   if (!city && !artists.length) notFound();

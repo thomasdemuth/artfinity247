@@ -1,7 +1,7 @@
 // /order/[orderId]/help?t=<sig> — "Problem with your print?" from the shipped/delivered emails and the order page.
 // The signed link stands in for a buyer account (lib/reprints.ts). Open from shipping until about 14 days after delivery.
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { prisma } from "@/lib/prisma";
 import { requestsForOrder, shippedAtFor, verifyHelp } from "@/lib/reprints";
 import { HELP_DAYS_AFTER_DELIVERY, helpDeadline, helpState, reasonLabel } from "@/lib/reprintFormat";

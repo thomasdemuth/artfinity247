@@ -5,17 +5,15 @@ import type { Metadata, Viewport } from "next";
 import { previewImage, sharePreview } from "@/lib/og";
 import { notFound, permanentRedirect } from "next/navigation";
 import { artPath, oembedAlternate, SITE_URL, withQuery } from "@/lib/urls";
-import { prisma } from "@/lib/prisma";
+import { artPageData, publicArtHead } from "@/lib/publicPages";
 import { getUserFromCookie } from "@/lib/auth";
 import ScanView from "@/components/art/ScanView";
 import ViewBeacon from "@/components/analytics/ViewBeacon";
 import SiteHeader from "@/components/site/SiteHeader";
-import { getArtistTrust } from "@/lib/artistTrust";
 import { PRINT_SIZES, parseDiscount, parseVenue, priceFor } from "@/components/art/pricing";
-import { editionOf, soldCount } from "@/lib/editions";
+import { editionOf } from "@/lib/editions";
 import { getArtistSplitFor } from "@/lib/revenue";
 import { deliveryRange } from "@/lib/delivery";
-import { getReviews } from "@/lib/reviews";
 import { galleryRooms, imageFacts } from "@/lib/artGallery";
 import { paint, parseTheme } from "@/components/artist/theme";
 import PieceComing from "@/components/art/PieceComing";
@@ -29,34 +27,10 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 // Served at /@handle/art/<slug> (rewrite in next.config.mjs). params.slug is the handle, params.art the artwork slug.
 type Props = { params: Promise<{ slug: string; art: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-const artSelect = {
-  id: true,
-  slug: true,
-  title: true,
-  description: true,
-  imageUrl: true,
-  status: true,
-  sensitive: true,
-  artistId: true,
-  markupSmall: true,
-  markupMedium: true,
-  markupLarge: true,
-  markupXl: true,
-  editionSize: true,
-  roomScenes: true,
-  printableSizes: true,
-  artist: { select: { id: true, slug: true, name: true, artist_name: true, profileImage: true, city: true, state: true, proUntil: true, closedAt: true, suspendedAt: true, pageTheme: true } },
-} as const;
-
-async function loadArt(rawSlug: string) {
-  const slug = decodeURIComponent(rawSlug);
-  return prisma.artwork.findUnique({ where: { slug }, select: artSelect });
-}
-
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params;
-  const art = await loadArt(params.art).catch(() => null);
-  if (!art || art.status !== "APPROVED" || art.artist.closedAt || art.artist.suspendedAt) return { title: "Artwork", robots: { index: false } };
+  const art = await publicArtHead(params.art).catch(() => null);
+  if (!art) return { title: "Artwork", robots: { index: false } };
   const name = art.artist.artist_name || art.artist.name;
   const url = artPath(art.artist.slug, art.slug!);
   const description = `Buy a print of ${art.title} by ${name}. Free US shipping, made to order.`;
@@ -78,7 +52,8 @@ export default async function ArtPage(props: Props) {
   const offRaw = parseDiscount(searchParams.off);
   const scan = scanDiscount(decodeURIComponent(params.art), offRaw, parseVenue(searchParams.at), searchParams.s);
   const scanPct = scan.pct;
-  const [art, user] = await Promise.all([loadArt(params.art), getUserFromCookie()]);
+  const [hit, user] = await Promise.all([artPageData(params.art), getUserFromCookie()]);
+  const art = hit?.art;
   const isOwner = !!user && !!art && (user.id === art.artistId || user.role === "ADMIN");
   // Someone scanned a brand-new code before we checked the piece: say it is coming, not that it is gone.
   if (art && art.status === "PENDING" && !isOwner && !art.artist.closedAt && !art.artist.suspendedAt) return <PieceComing artist={{ name: art.artist.artist_name || art.artist.name, slug: art.artist.slug }} />;
@@ -97,22 +72,9 @@ export default async function ArtPage(props: Props) {
   const partner = qr ? (qr.place ? (venue ? qr.place.venue : null) : qr.venuePartner) : null;
   const pct = qr ? qr.discountPct ?? 0 : scanPct;
 
-  const trustP = getArtistTrust(art.artistId);
   const factsP = imageFacts(art.imageUrl);
-  const moreRows = await prisma.artwork.findMany({
-    where: { artistId: art.artistId, id: { not: art.id }, status: "APPROVED", slug: { not: null } },
-    orderBy: { createdAt: "desc" },
-    take: 8,
-    select: { slug: true, title: true, imageUrl: true, sensitive: true, markupSmall: true, markupMedium: true, markupLarge: true, markupXl: true, printableSizes: true },
-  });
-
-  // This piece's reviews; with fewer than 3, show all of the artist's reviews instead.
-  const pieceReviews = await getReviews({ artworkId: art.id }, 12);
-  const reviews = pieceReviews.summary.count >= 3
-    ? { ...pieceReviews, scope: "art" as const }
-    : { ...(await getReviews({ artistId: art.artistId }, 12)), scope: "artist" as const };
-
-  const edition = art.editionSize ? editionOf(art.editionSize, await soldCount(art.id)) : null;
+  const { trust, more, pieceReviews, reviews, sold } = await hit!.around();
+  const edition = art.editionSize ? editionOf(art.editionSize, sold) : null;
   const a = art.artist;
   const place = [a.city, a.state].filter(Boolean).join(", ") || null;
   const accent = paint(parseTheme(a.pageTheme).accent);
@@ -138,7 +100,7 @@ export default async function ArtPage(props: Props) {
             title: art.title, artist: a.artist_name || a.name, url: artPath(a.slug, art.slug!), imageUrl: art.imageUrl,
             prices: PRINT_SIZES.filter((sz) => !art.printableSizes?.length || art.printableSizes.includes(sz)).map((sz) => priceFor(art, sz).list),
             soldOut: !!edition?.soldOut,
-            reviews: pieceReviews.summary,
+            reviews: pieceReviews,
           }) }}
         />
       )}
@@ -160,7 +122,7 @@ export default async function ArtPage(props: Props) {
         printableSizes: art.printableSizes ?? [],
       }}
       artist={{ id: a.id, slug: a.slug, name: a.artist_name || a.name, avatar: a.profileImage || null, place }}
-      more={moreRows.map((m) => ({
+      more={more.map((m) => ({
         slug: m.slug!,
         title: m.title,
         imageUrl: m.imageUrl,
@@ -174,7 +136,7 @@ export default async function ArtPage(props: Props) {
       discountEnded={!qr && scan.ended}
       code={qr?.code ?? null}
       isOwner={isOwner}
-      trust={await trustP}
+      trust={trust}
       artistSplit={getArtistSplitFor({ orderDate: new Date(), proUntil: a.proUntil })}
       arrives={deliveryRange()}
       reviews={reviews}
